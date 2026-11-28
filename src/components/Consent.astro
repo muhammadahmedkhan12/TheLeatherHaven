@@ -1,0 +1,64 @@
+---
+// Cookie consent for EU/UK visitors. Analytics loads only after "Accept".
+// The banner is not shown at all while site.analyticsId is empty.
+import { site } from '../config/site';
+const id = site.analyticsId;
+---
+{id && (
+  <div class="consent" data-consent hidden role="region" aria-label="Cookie choice">
+    <p>We use analytics cookies to see which pages help buyers most. No advertising cookies. <a href="/privacy/">Privacy policy</a></p>
+    <div class="consent-actions">
+      <button class="btn btn-small btn-ghost" data-consent-choice="declined">Decline</button>
+      <button class="btn btn-small" data-consent-choice="accepted">Accept</button>
+    </div>
+  </div>
+)}
+
+<script define:vars={{ id }}>
+  // Track key actions (quote_start, quote_submit, whatsapp_click, ...) when analytics is on.
+  window.tlhTrack = function (name, params) {
+    if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+  };
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-track]');
+    if (el) window.tlhTrack(el.getAttribute('data-track'), { label: el.getAttribute('data-track-label') || '' });
+  });
+
+  if (id) {
+    var KEY = 'tlh-consent';
+    var banner = document.querySelector('[data-consent]');
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', id, { anonymize_ip: true });
+    };
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (err) {}
+    if (saved === 'accepted') load();
+    else if (!saved && banner) banner.hidden = false;
+    document.querySelectorAll('[data-consent-choice]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-consent-choice');
+        try { localStorage.setItem(KEY, v); } catch (err) {}
+        if (banner) banner.hidden = true;
+        if (v === 'accepted') load();
+      });
+    });
+  }
+</script>
+
+<style>
+  .consent {
+    position: fixed; z-index: 60; left: 16px; bottom: 16px;
+    width: min(460px, calc(100vw - 32px));
+    background: var(--hide); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    padding: 1rem 1.1rem; box-shadow: 0 10px 30px rgb(31 26 22 / 0.15);
+  }
+  .consent p { font-size: var(--step--1); margin-bottom: 0.75rem; }
+  .consent-actions { display: flex; gap: 0.5rem; justify-content: flex-end; }
+</style>

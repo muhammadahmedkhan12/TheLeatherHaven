@@ -1,0 +1,131 @@
+---
+import { nav } from '../config/site';
+import Icon from './Icon.astro';
+import LogoMark from './LogoMark.astro';
+
+const rawCurrent = Astro.url.pathname;
+const current = rawCurrent.endsWith('/') ? rawCurrent : `${rawCurrent}/`;
+---
+<header class="site-header" data-header>
+  <div class="wrap header-inner">
+    <a href="/" class="logo" aria-label="The Leather Haven, home">
+      <span class="logo-mark-wrap"><LogoMark size={36} variant="light" /></span>
+      <span class="logo-word">The Leather Haven</span>
+    </a>
+
+    <nav class="main-nav" id="main-nav" aria-label="Main">
+      <ul>
+        {nav.map((item) => (
+          <li>
+            <a href={item.href} aria-current={current.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+      <a href="/quote/" class="btn btn-small nav-quote-mobile">Get a quote</a>
+    </nav>
+
+    <div class="header-actions">
+      <a href="/quote/" class="btn btn-small header-quote">Get a quote</a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav" data-menu-toggle>
+        <Icon name="menu" size={22} />
+        <span class="visually-hidden">Menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(17, 17, 17, 0.97);
+    backdrop-filter: saturate(1.2) blur(10px);
+    -webkit-backdrop-filter: saturate(1.2) blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .header-inner {
+    height: var(--header-h);
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    transition: height 220ms var(--ease);
+  }
+  .is-scrolled .header-inner { height: 60px; }
+
+  .logo { display: inline-flex; align-items: center; gap: 0.65rem; text-decoration: none; color: #f0ece6; flex: none; }
+  .logo-mark-wrap { display: inline-flex; align-items: center; }
+  .logo-mark-wrap :global(.tlh-mark) { width: 36px; height: 36px; transition: width 220ms var(--ease), height 220ms var(--ease); }
+  .is-scrolled .logo-mark-wrap :global(.tlh-mark) { width: 30px; height: 30px; }
+  .logo-word { font: 500 1.15rem/1 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .main-nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.8rem; }
+  .main-nav a:not(.btn) {
+    color: #bbb7b0; text-decoration: none; font-size: 0.875rem; font-weight: 500;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    padding-block: 0.4rem;
+    transition: color 180ms var(--ease);
+  }
+  .main-nav a:not(.btn):hover, .main-nav a[aria-current='page'] {
+    color: #fff;
+  }
+  .nav-quote-mobile { display: none; }
+
+  .header-actions { display: flex; align-items: center; gap: 0.5rem; flex: none; }
+  .header-quote { --btn-bg: var(--accent); --btn-fg: #fff; }
+  .menu-toggle {
+    display: none; width: 44px; height: 44px; border-radius: var(--radius);
+    border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.06); color: #f0ece6; cursor: pointer;
+    place-items: center;
+  }
+
+  @media (max-width: 960px) {
+    .menu-toggle { display: grid; }
+    .header-quote { display: none; }
+    .main-nav {
+      position: fixed; top: var(--header-h); left: 0; right: 0; z-index: 49;
+      background: var(--dark);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 10px 40px rgb(0 0 0 / 0.5);
+      padding: 1rem 1.25rem 1.5rem;
+      max-height: calc(100dvh - var(--header-h));
+      overflow-y: auto;
+      transform: translateY(-8px); opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 180ms var(--ease), transform 180ms var(--ease), visibility 0s linear 180ms;
+    }
+    .is-scrolled .main-nav { top: 60px; max-height: calc(100dvh - 60px); }
+    .main-nav.is-open { transform: none; opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
+    .main-nav ul { flex-direction: column; gap: 0; }
+    .main-nav li a:not(.btn) { display: block; padding: 0.85rem 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 1rem; }
+    .nav-quote-mobile { display: inline-flex; margin-top: 1rem; width: 100%; }
+  }
+  @media (max-width: 420px) { .logo-word { font-size: 0.95rem; } }
+</style>
+
+<script>
+  const header = document.querySelector('[data-header]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const navEl = document.getElementById('main-nav');
+
+  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 12);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const closeMenu = () => {
+    navEl?.classList.remove('is-open');
+    toggle?.setAttribute('aria-expanded', 'false');
+  };
+
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    navEl?.classList.toggle('is-open', !open);
+  });
+
+  navEl?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', closeMenu);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && navEl?.classList.contains('is-open')) {
+      closeMenu();
+      toggle?.focus();
+    }
+  });
+</script>

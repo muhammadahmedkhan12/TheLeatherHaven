@@ -1,0 +1,73 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import TrimPicker from '../../components/TrimPicker.astro';
+import CallToAction from '../../components/CallToAction.astro';
+import { categories, type Category } from '../../data/products';
+
+export function getStaticPaths() {
+  return categories.map((c) => ({ params: { slug: c.slug }, props: { category: c } }));
+}
+const { category } = Astro.props as { category: Category };
+const schema = category.products.length ? {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: category.name,
+  itemListElement: category.products.map((p, i) => ({
+    '@type': 'ListItem', position: i + 1,
+    item: { '@type': 'Product', name: `${p.code} ${p.name}`, description: p.description, image: new URL(p.images[0], 'https://theleatherhaven.com').href, brand: 'The Leather Haven' },
+  })),
+} : undefined;
+---
+<Base title={category.name} description={category.intro} image={category.cover} schema={schema}>
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="crumbs small"><a href="/products/">Products</a> / {category.name}</p>
+      <h1>{category.name}</h1>
+      <p class="lede">{category.intro}</p>
+      {(category.moq || category.leadTime) && (
+        <dl class="facts">
+          {category.moq && <div><dt>Minimum order</dt><dd>{category.moq}</dd></div>}
+          {category.leadTime && <div><dt>Typical lead time</dt><dd>{category.leadTime}</dd></div>}
+        </dl>
+      )}
+    </div>
+  </section>
+
+  {category.status === 'ready' ? (
+    <>
+      <section class="section-tight">
+        <div class="wrap">
+          <div class="grid grid-3">
+            {category.products.map((p) => <ProductCard product={p} category={category.name} />)}
+          </div>
+          <div class="unique">
+            <p><strong>Every piece is one of a kind.</strong> Photos show the style. Because each bag is cut from a different hide, the pattern on your order will vary. We photograph your actual pieces for approval before they ship.</p>
+          </div>
+        </div>
+      </section>
+      <section class="section-tight"><div class="wrap"><TrimPicker /></div></section>
+    </>
+  ) : (
+    <section class="section-tight">
+      <div class="wrap"><div class="soon panel">
+        <h2>Photos and product codes are on the way</h2>
+        <p>We are preparing this part of the collection. If you are interested now, tell us what you need and we will send photos and prices directly.</p>
+        <a class="btn" href={`/quote/?category=${encodeURIComponent(category.name)}`}>Ask about {category.name.toLowerCase()}</a>
+      </div></div>
+    </section>
+  )}
+
+  <CallToAction />
+</Base>
+
+<style>
+  .crumbs { color: var(--muted); margin-bottom: 1rem; }
+  .crumbs a { color: var(--muted); }
+  .facts { display: flex; flex-wrap: wrap; gap: 2rem; margin: 1.5rem 0 0; }
+  .facts dt { font-size: var(--step--1); color: var(--muted); }
+  .facts dd { margin: 0; font-weight: 600; }
+  .unique { margin-top: 2rem; padding: 1.25rem 1.5rem; background: var(--sand); border-radius: var(--radius-lg); }
+  .unique p { margin: 0; max-width: 80ch; }
+  .soon { max-width: 820px; } .soon h2 { font-size: var(--step-2); }
+</style>

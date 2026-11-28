@@ -1,0 +1,99 @@
+---
+// M3 Close-look zoom. Any element with data-zoom-src opens this viewer.
+// Desktop: move the pointer to inspect. Phone: tap to zoom in, drag to look around, tap again to zoom out.
+import Icon from './Icon.astro';
+---
+<dialog class="lightbox" data-lightbox aria-label="Close-up view">
+  <div class="lb-frame">
+    <div class="lb-stage" data-lb-stage>
+      <img data-lb-img alt="" />
+    </div>
+    <div class="lb-bar">
+      <p data-lb-caption></p>
+      <p class="lb-hint small">Tap or move over the photo to look closer at hair, stitching and hardware.</p>
+      <button class="lb-close" data-lb-close aria-label="Close"><Icon name="close" size={22} /></button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .lightbox {
+    width: min(1100px, 100vw - 24px); max-height: calc(100dvh - 24px);
+    padding: 0; border: 0; border-radius: var(--radius-lg);
+    background: var(--espresso); color: var(--paper);
+  }
+  .lightbox::backdrop { background: rgb(20 15 12 / 0.78); }
+  .lightbox[open] { animation: lb-in 220ms var(--ease); }
+  @keyframes lb-in { from { opacity: 0; transform: scale(0.98); } }
+  .lb-frame { display: flex; flex-direction: column; max-height: calc(100dvh - 24px); }
+  .lb-stage { overflow: hidden; cursor: zoom-in; background: #120e0b; touch-action: none; }
+  .lb-stage.is-zoomed { cursor: zoom-out; }
+  .lb-stage img {
+    width: 100%; max-height: calc(100dvh - 140px); object-fit: contain;
+    transform-origin: 50% 50%;
+    transition: transform 200ms var(--ease);
+  }
+  .lb-bar { display: flex; align-items: center; gap: 1rem; padding: 0.9rem 1.1rem; }
+  .lb-bar p { margin: 0; }
+  .lb-bar [data-lb-caption] { font-family: var(--font-display); font-size: 1.15rem; }
+  .lb-hint { color: #cbbcad; margin-left: auto !important; }
+  .lb-close {
+    flex: none; width: 44px; height: 44px; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    border: 1px solid #5a4639; background: transparent; color: var(--paper);
+  }
+  @media (max-width: 640px) { .lb-hint { display: none; } .lb-close { margin-left: auto; } }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  const stage = dialog?.querySelector<HTMLElement>('[data-lb-stage]');
+  const img = dialog?.querySelector<HTMLImageElement>('[data-lb-img]');
+  const caption = dialog?.querySelector<HTMLElement>('[data-lb-caption]');
+  const ZOOM = 2.4;
+  let zoomed = false;
+  let lastTrigger: HTMLElement | null = null;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  const setOrigin = (e: PointerEvent) => {
+    if (!stage || !img) return;
+    const r = stage.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 100;
+    const y = ((e.clientY - r.top) / r.height) * 100;
+    img.style.transformOrigin = `${x}% ${y}%`;
+  };
+  const setZoom = (on: boolean) => {
+    zoomed = on;
+    stage?.classList.toggle('is-zoomed', on);
+    if (img) img.style.transform = on ? `scale(${ZOOM})` : '';
+  };
+
+  document.addEventListener('click', (e) => {
+    const trigger = (e.target as HTMLElement).closest<HTMLElement>('[data-zoom-src]');
+    if (!trigger || !dialog || !img) return;
+    e.preventDefault();
+    lastTrigger = trigger;
+    img.src = trigger.dataset.zoomSrc || '';
+    img.alt = trigger.dataset.zoomAlt || '';
+    if (caption) caption.textContent = trigger.dataset.zoomCaption || '';
+    setZoom(false);
+    dialog.showModal();
+  });
+
+  if (stage) {
+    // Desktop: zoom follows the pointer while hovering.
+    stage.addEventListener('pointerenter', (e) => { if (finePointer && e.pointerType === 'mouse') { setOrigin(e); setZoom(true); } });
+    stage.addEventListener('pointermove', (e) => { if (zoomed) setOrigin(e); });
+    stage.addEventListener('pointerleave', (e) => { if (finePointer && e.pointerType === 'mouse') setZoom(false); });
+    // Touch and click: tap toggles zoom at the tapped point.
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && finePointer) return;
+      setOrigin(e);
+      setZoom(!zoomed);
+    });
+  }
+
+  dialog?.querySelector('[data-lb-close]')?.addEventListener('click', () => dialog.close());
+  dialog?.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  dialog?.addEventListener('close', () => { setZoom(false); lastTrigger?.focus(); });
+</script>

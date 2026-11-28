@@ -1,0 +1,502 @@
+---
+// M5 / F1 / F6 Multi-step quote form with a live summary.
+// Without JavaScript it shows as one long form and still submits.
+// Posts to site.forms.quoteEndpoint (Formspree or similar). See src/config/site.ts.
+import { site, whatsappLink } from '../config/site';
+import { categories, allProducts, trims, hardware } from '../data/products';
+import { quantityRanges } from '../data/content';
+import Icon from './Icon.astro';
+
+const endpoint = site.forms.quoteEndpoint;
+const countries = ['United States', 'United Kingdom', 'Germany', 'France', 'Netherlands', 'Italy', 'Spain', 'Ireland', 'Belgium', 'Sweden', 'Denmark', 'Austria', 'Other EU country', 'Other'];
+const timelines = ['Within 2 months', '2–3 months', '3–6 months', 'Flexible'];
+---
+<div class="quote" data-quote data-endpoint={endpoint} data-email={site.email}>
+  <form class="quote-form" action={endpoint || undefined} method="post" enctype="multipart/form-data" novalidate data-quote-form>
+    <div class="q-progress" aria-hidden="true"><span data-q-progress></span></div>
+    <p class="q-stepcount small muted" data-q-stepcount aria-live="polite"></p>
+
+    <input type="hidden" name="_subject" value="New quote request: The Leather Haven" />
+    <input type="text" name="_gotcha" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+    <fieldset class="q-step" data-q-step data-title="Product">
+      <legend><span class="q-num">1</span>What would you like made?</legend>
+      <div class="field">
+        <label for="q-category">Product category <span class="req">required</span></label>
+        <select id="q-category" name="category" required data-summary="Category">
+          <option value="">Choose a category</option>
+          {categories.map((c) => <option value={c.name}>{c.name}</option>)}
+          <option value="Something else">Something else</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="q-product">Catalogue style (optional)</label>
+        <select id="q-product" name="product" data-summary="Style">
+          <option value="">No specific style / my own design</option>
+          {allProducts.map((p) => <option value={`${p.code} ${p.name}`} data-category={p.category}>{p.code} {p.name}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="q-description">Tell us about the product <span class="req">required</span></label>
+        <textarea id="q-description" name="description" rows="4" required placeholder="For example: brown and white weekenders with dark brown trim and our logo on a leather tag." data-summary="Details"></textarea>
+      </div>
+    </fieldset>
+
+    <fieldset class="q-step" data-q-step data-title="Order">
+      <legend><span class="q-num">2</span>How many pieces?</legend>
+      <div class="field">
+        <span class="label" id="q-qty-label">Estimated quantity <span class="req">required</span></span>
+        <div class="chips" role="radiogroup" aria-labelledby="q-qty-label">
+          {quantityRanges.map((q) => (
+            <label class="chip"><input type="radio" name="quantity" value={`${q} pieces`} required data-summary="Quantity" /><span>{q}</span></label>
+          ))}
+        </div>
+      </div>
+      <div class="field">
+        <label for="q-price">Target price per piece in USD (optional)</label>
+        <input id="q-price" name="target_price" type="text" inputmode="decimal" placeholder="e.g. 45" data-summary="Target price" />
+        <p class="hint">Helps us match the right workshop. Leave blank if you are not sure.</p>
+      </div>
+    </fieldset>
+
+    <fieldset class="q-step" data-q-step data-title="Details">
+      <legend><span class="q-num">3</span>Finish and branding</legend>
+      <div class="field">
+        <span class="label" id="q-trim-label">Leather trim</span>
+        <div class="chips" role="radiogroup" aria-labelledby="q-trim-label">
+          {trims.map((t) => <label class="chip"><input type="radio" name="trim" value={t.label} data-summary="Trim" /><span>{t.label}</span></label>)}
+          <label class="chip"><input type="radio" name="trim" value="Not sure yet" data-summary="Trim" /><span>Not sure yet</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label" id="q-hw-label">Hardware finish</span>
+        <div class="chips" role="radiogroup" aria-labelledby="q-hw-label">
+          {hardware.map((h) => <label class="chip"><input type="radio" name="hardware" value={h.label} data-summary="Hardware" /><span>{h.label}</span></label>)}
+          <label class="chip"><input type="radio" name="hardware" value="Not sure yet" data-summary="Hardware" /><span>Not sure yet</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label" id="q-brand-label">Your logo or branding on the product?</span>
+        <div class="chips" role="radiogroup" aria-labelledby="q-brand-label">
+          <label class="chip"><input type="radio" name="branding" value="Yes" data-summary="Branding" /><span>Yes</span></label>
+          <label class="chip"><input type="radio" name="branding" value="No" data-summary="Branding" /><span>No</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="q-files">Designs, tech packs or reference photos (optional)</label>
+        <label class="dropzone" for="q-files" data-dropzone>
+          <Icon name="upload" size={22} />
+          <span><strong>Choose files</strong> or drag them here</span>
+          <span class="hint">PDF, JPG, PNG, AI or ZIP. Up to 3 files, 10 MB each.</span>
+        </label>
+        <input id="q-files" class="visually-hidden" name="attachment" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.ai,.zip" data-files />
+        <ul class="file-list" data-file-list></ul>
+      </div>
+    </fieldset>
+
+    <fieldset class="q-step" data-q-step data-title="Timeline">
+      <legend><span class="q-num">4</span>When and where?</legend>
+      <div class="field">
+        <span class="label" id="q-when-label">When do you need delivery? <span class="req">required</span></span>
+        <div class="chips" role="radiogroup" aria-labelledby="q-when-label">
+          {timelines.map((t) => <label class="chip"><input type="radio" name="timeline" value={t} required data-summary="Needed" /><span>{t}</span></label>)}
+        </div>
+      </div>
+      <div class="field">
+        <label for="q-country">Delivery country <span class="req">required</span></label>
+        <select id="q-country" name="country" required data-summary="Deliver to">
+          <option value="">Choose a country</option>
+          {countries.map((c) => <option>{c}</option>)}
+        </select>
+      </div>
+    </fieldset>
+
+    <fieldset class="q-step" data-q-step data-title="Contact">
+      <legend><span class="q-num">5</span>Where should we send your quote?</legend>
+      <div class="field-row">
+        <div class="field">
+          <label for="q-name">Your name <span class="req">required</span></label>
+          <input id="q-name" name="name" type="text" autocomplete="name" required data-summary="Name" />
+        </div>
+        <div class="field">
+          <label for="q-company">Brand or company <span class="req">required</span></label>
+          <input id="q-company" name="company" type="text" autocomplete="organization" required data-summary="Brand" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="q-email">Email <span class="req">required</span></label>
+          <input id="q-email" name="email" type="email" autocomplete="email" required data-summary="Email" />
+        </div>
+        <div class="field">
+          <label for="q-phone">WhatsApp or phone (optional)</label>
+          <input id="q-phone" name="phone" type="tel" autocomplete="tel" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="q-web">Website or Instagram (optional)</label>
+        <input id="q-web" name="website" type="text" placeholder="yourbrand.com or @yourbrand" />
+      </div>
+    </fieldset>
+
+    <fieldset class="q-step" data-q-step data-title="Send">
+      <legend><span class="q-num">6</span>Check and send</legend>
+      <p class="muted">Check your details in the summary. You can go back to change anything.</p>
+      <label class="consent-check">
+        <input type="checkbox" name="privacy_consent" value="Agreed" required />
+        <span>I agree that The Leather Haven can use these details to reply to my request, as described in the <a href="/privacy/" target="_blank">privacy policy</a>.</span>
+      </label>
+    </fieldset>
+
+    <p class="q-error" role="alert" data-q-error hidden></p>
+
+    <div class="q-nav">
+      <button type="button" class="btn btn-ghost" data-q-back hidden>Back</button>
+      <button type="button" class="btn" data-q-next hidden>Continue</button>
+      <button type="submit" class="btn" data-q-submit>Send quote request</button>
+    </div>
+  </form>
+
+  <aside class="q-summary panel" aria-label="Your request so far">
+    <p class="q-summary-title">Your request</p>
+    <dl data-q-summary><div class="empty"><dt class="visually-hidden">Status</dt><dd class="muted">Your answers will appear here as you go.</dd></div></dl>
+    <p class="small muted">{site.replyPromise}</p>
+  </aside>
+
+  <div class="q-done" data-q-done hidden tabindex="-1">
+    <svg class="q-tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-16" /></svg>
+    <h2>Quote request sent</h2>
+    <p class="lede">Thank you. We have your request and will reply by email within 24 hours (Monday to Saturday) with questions or a first quote.</p>
+    <div class="btn-row">
+      <a class="btn" href={whatsappLink("Hi, I've just sent a quote request on your website.")} target="_blank" rel="noopener" data-track="whatsapp_click"><Icon name="whatsapp" />Message us on WhatsApp</a>
+      <a class="btn btn-ghost" href="/products/">Back to products</a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .quote { display: grid; gap: 2rem; align-items: start; }
+  @media (min-width: 980px) { .quote { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 3rem; } }
+  .quote-form { background: var(--hide); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(1.25rem, 3vw, 2.25rem); }
+
+  .q-progress { height: 4px; background: var(--sand); border-radius: 999px; overflow: hidden; margin-bottom: 0.6rem; display: none; }
+  .q-progress span { display: block; height: 100%; width: 0; background: var(--saddle); transition: width 300ms var(--ease); }
+  .is-enhanced .q-progress { display: block; }
+  .q-stepcount { margin-bottom: 1.25rem; }
+
+  .q-step { border: 0; margin: 0 0 2rem; padding: 0; min-width: 0; }
+  .is-enhanced .q-step { margin-bottom: 0; }
+  .is-enhanced .q-step:not(.is-current) { display: none; }
+  .q-step.is-current { animation: q-in 280ms var(--ease); }
+  .q-step.is-current.from-back { animation-name: q-in-back; }
+  @keyframes q-in { from { opacity: 0; transform: translateX(14px); } }
+  @keyframes q-in-back { from { opacity: 0; transform: translateX(-14px); } }
+
+  legend { font: 500 var(--step-2)/1.2 var(--font-display); margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.75rem; padding: 0; }
+  .q-num { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--saddle); color: #fff9f2; font-size: 1rem; flex: none; }
+
+  .field { margin-bottom: 1.25rem; min-width: 0; }
+  .field-row { display: grid; gap: 0 1rem; }
+  @media (min-width: 640px) { .field-row { grid-template-columns: 1fr 1fr; } }
+  label, .label { display: block; font-weight: 500; margin-bottom: 0.4rem; }
+  .chip, .consent-check { font-weight: 400; }
+  .req { font-weight: 400; font-size: 0.8rem; color: var(--muted); margin-left: 0.3rem; }
+  input[type='text'], input[type='email'], input[type='tel'], select, textarea {
+    width: 100%; min-height: 48px; padding: 0.7rem 0.85rem;
+    border: 1.5px solid var(--line); border-radius: var(--radius); background: #fff;
+    font: inherit; color: var(--ink);
+    transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
+  }
+  textarea { resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--saddle); box-shadow: 0 0 0 3px rgb(164 86 46 / 0.18); }
+  [aria-invalid='true'] { border-color: #b3261e !important; }
+  :global(.field-error) { color: #b3261e; font-size: var(--step--1); margin: 0.35rem 0 0; }
+  .hint { font-size: var(--step--1); color: var(--muted); margin: 0.35rem 0 0; display: block; font-weight: 400; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip { position: relative; margin: 0; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span { display: inline-flex; align-items: center; min-height: 44px; padding: 0.5rem 1rem; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer; transition: all 160ms var(--ease); }
+  .chip span:hover { border-color: var(--thread); }
+  .chip input:checked + span { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .chip input:focus-visible + span { outline: 2px solid var(--saddle); outline-offset: 2px; }
+
+  .dropzone {
+    display: flex; flex-direction: column; align-items: center; gap: 0.3rem; text-align: center;
+    padding: 1.5rem 1rem; border: 1.5px dashed #cbbfae; border-radius: var(--radius-lg);
+    background: var(--paper); cursor: pointer; font-weight: 400; transition: background-color 160ms var(--ease);
+  }
+  .dropzone:hover, .dropzone.is-over { background: var(--sand); border-color: var(--saddle); }
+  input[type='file']:focus-visible + .file-list, .dropzone:focus-within { outline: 2px solid var(--saddle); }
+  .file-list { list-style: none; padding: 0; margin: 0.6rem 0 0; display: grid; gap: 0.35rem; font-size: var(--step--1); }
+  .file-list :global(li) { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0.7rem; background: var(--sand); border-radius: var(--radius); }
+
+  .consent-check { display: flex; gap: 0.75rem; align-items: flex-start; }
+  .consent-check input { width: 22px; height: 22px; margin-top: 0.15rem; accent-color: var(--saddle); flex: none; }
+
+  .q-error { color: #b3261e; background: #fbe9e7; border-radius: var(--radius); padding: 0.75rem 1rem; }
+  .q-nav { display: flex; gap: 0.75rem; justify-content: space-between; margin-top: 1.5rem; flex-wrap: wrap; }
+  .q-nav [data-q-next], .q-nav [data-q-submit] { margin-left: auto; }
+
+  .q-summary { position: sticky; top: calc(var(--header-h) + 1rem); }
+  .q-summary-title { font: 600 1.3rem/1.2 var(--font-display); margin-bottom: 1rem; }
+  .q-summary dl { margin: 0 0 1rem; display: grid; gap: 0.6rem; }
+  .q-summary dl :global(div) { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.75rem; font-size: 0.95rem; }
+  .q-summary dl :global(div.empty) { display: block; }
+  .q-summary :global(dt) { color: var(--muted); }
+  .q-summary :global(dd) { margin: 0; overflow-wrap: anywhere; }
+  .q-summary dl :global(div.is-new) { animation: sum-in 300ms var(--ease); }
+  @keyframes sum-in { from { opacity: 0; transform: translateY(-3px); } }
+  @media (max-width: 979px) { .q-summary { position: static; order: -1; } }
+
+  .q-done { grid-column: 1 / -1; padding: clamp(1.5rem, 4vw, 3rem); background: var(--hide); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .q-done:focus { outline: none; }
+  .q-tick { width: 64px; height: 64px; margin-bottom: 1rem; }
+  .q-tick circle { fill: none; stroke: var(--saddle); stroke-width: 2.5; stroke-dasharray: 151; stroke-dashoffset: 151; animation: draw 600ms var(--ease) forwards; }
+  .q-tick path { fill: none; stroke: var(--saddle); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw 400ms 450ms var(--ease) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .quote.is-done > .quote-form, .quote.is-done > .q-summary { display: none; }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-quote]');
+  if (root) initQuote(root);
+
+  function initQuote(root: HTMLElement) {
+    const form = root.querySelector<HTMLFormElement>('[data-quote-form]')!;
+    const steps = Array.from(form.querySelectorAll<HTMLFieldSetElement>('[data-q-step]'));
+    const back = form.querySelector<HTMLButtonElement>('[data-q-back]')!;
+    const next = form.querySelector<HTMLButtonElement>('[data-q-next]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-q-submit]')!;
+    const progress = form.querySelector<HTMLElement>('[data-q-progress]')!;
+    const stepcount = form.querySelector<HTMLElement>('[data-q-stepcount]')!;
+    const errorBox = form.querySelector<HTMLElement>('[data-q-error]')!;
+    const summary = root.querySelector<HTMLElement>('[data-q-summary]')!;
+    const endpoint = root.dataset.endpoint || '';
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current = 0;
+    let started = false;
+
+    root.classList.add('is-enhanced');
+    form.classList.add('is-enhanced');
+
+    // ---------- Pre-fill from the URL (product cards, category pages, trim picker) ----------
+    const params = new URLSearchParams(location.search);
+    const setSelect = (sel: HTMLSelectElement | null, val: string | null) => {
+      if (!sel || !val) return;
+      const opt = Array.from(sel.options).find((o) => o.value === val || o.value.startsWith(val + ' '));
+      if (opt) sel.value = opt.value;
+    };
+    setSelect(form.querySelector('#q-category'), params.get('category'));
+    setSelect(form.querySelector('#q-product'), params.get('product'));
+    ['trim', 'hardware'].forEach((name) => {
+      const v = params.get(name);
+      const input = v && form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(v)}"]`);
+      if (input) input.checked = true;
+    });
+
+    // Filter catalogue styles by the chosen category
+    const cat = form.querySelector<HTMLSelectElement>('#q-category')!;
+    const prod = form.querySelector<HTMLSelectElement>('#q-product')!;
+    const syncStyles = () => {
+      Array.from(prod.options).forEach((o) => {
+        if (!o.dataset.category) return;
+        o.hidden = !!cat.value && cat.value !== o.dataset.category;
+      });
+      const sel = prod.selectedOptions[0];
+      if (sel?.hidden) prod.value = '';
+    };
+    cat.addEventListener('change', syncStyles);
+    prod.addEventListener('change', () => {
+      const c = prod.selectedOptions[0]?.dataset.category;
+      if (c) { cat.value = c; syncStyles(); }
+    });
+    syncStyles();
+
+    // ---------- Files ----------
+    const fileInput = form.querySelector<HTMLInputElement>('[data-files]')!;
+    const fileList = form.querySelector<HTMLElement>('[data-file-list]')!;
+    const dropzone = form.querySelector<HTMLElement>('[data-dropzone]')!;
+    const MAX_FILES = 3, MAX_MB = 10;
+    const showFiles = () => {
+      fileList.innerHTML = '';
+      Array.from(fileInput.files || []).forEach((f) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span></span><span>${(f.size / 1024 / 1024).toFixed(1)} MB</span>`;
+        li.firstElementChild!.textContent = f.name;
+        fileList.appendChild(li);
+      });
+      renderSummary();
+    };
+    const fileProblem = () => {
+      const files = Array.from(fileInput.files || []);
+      if (files.length > MAX_FILES) return `Choose up to ${MAX_FILES} files.`;
+      const big = files.find((f) => f.size > MAX_MB * 1024 * 1024);
+      if (big) return `${big.name} is larger than ${MAX_MB} MB. Compress it or send it by email after submitting.`;
+      return '';
+    };
+    fileInput.addEventListener('change', showFiles);
+    ['dragenter', 'dragover'].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add('is-over'); }));
+    ['dragleave', 'drop'].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove('is-over'); }));
+    dropzone.addEventListener('drop', (e) => {
+      const dt = (e as DragEvent).dataTransfer;
+      if (dt?.files?.length) { fileInput.files = dt.files; showFiles(); }
+    });
+
+    // ---------- Summary ----------
+    function renderSummary() {
+      const rows: [string, string][] = [];
+      const seen = new Set<string>();
+      form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[data-summary]').forEach((el) => {
+        const label = el.dataset.summary!;
+        if (seen.has(label)) return;
+        let value = '';
+        if (el instanceof HTMLInputElement && el.type === 'radio') {
+          const checked = form.querySelector<HTMLInputElement>(`input[name="${el.name}"]:checked`);
+          value = checked?.value || '';
+        } else value = el.value.trim();
+        seen.add(label);
+        if (!value) return;
+        if (label === 'Details' && value.length > 90) value = value.slice(0, 90) + '…';
+        if (label === 'Target price') value = `$${value.replace(/^\$/, '')} per piece`;
+        rows.push([label, value]);
+      });
+      const files = Array.from(fileInput.files || []);
+      if (files.length) rows.push(['Files', files.map((f) => f.name).join(', ')]);
+
+      const before = new Set(Array.from(summary.querySelectorAll('dt')).map((d) => d.textContent + '|' + d.nextElementSibling?.textContent));
+      summary.innerHTML = '';
+      if (!rows.length) {
+        summary.innerHTML = '<div class="empty"><dt class="visually-hidden">Status</dt><dd class="muted">Your answers will appear here as you go.</dd></div>';
+        return;
+      }
+      rows.forEach(([k, v]) => {
+        const div = document.createElement('div');
+        const dt = document.createElement('dt'); dt.textContent = k;
+        const dd = document.createElement('dd'); dd.textContent = v;
+        div.append(dt, dd);
+        if (!before.has(k + '|' + v) && !reduce) div.classList.add('is-new');
+        summary.appendChild(div);
+      });
+    }
+    form.addEventListener('input', renderSummary);
+    form.addEventListener('change', renderSummary);
+    form.addEventListener('focusin', () => {
+      if (!started) { started = true; (window as any).tlhTrack?.('quote_start'); }
+    }, { once: true });
+
+    // ---------- Validation ----------
+    const clearErrors = (scope: HTMLElement) => {
+      scope.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      scope.querySelectorAll('.field-error').forEach((el) => el.remove());
+    };
+    const addError = (el: HTMLElement, msg: string) => {
+      const field = el.closest('.field') || el.closest('.consent-check')?.parentElement;
+      el.setAttribute('aria-invalid', 'true');
+      const p = document.createElement('p');
+      p.className = 'field-error';
+      p.id = `${el.getAttribute('name')}-error`;
+      p.textContent = msg;
+      if (field && !field.querySelector('.field-error')) field.appendChild(p);
+      el.setAttribute('aria-describedby', p.id);
+    };
+    const validateStep = (step: HTMLElement) => {
+      clearErrors(step);
+      let first: HTMLElement | null = null;
+      const checkedGroups = new Set<string>();
+      step.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[required]').forEach((el) => {
+        let bad = false; let msg = 'This field is required.';
+        if (el instanceof HTMLInputElement && el.type === 'radio') {
+          if (checkedGroups.has(el.name)) return;
+          checkedGroups.add(el.name);
+          bad = !step.querySelector(`input[name="${el.name}"]:checked`);
+          msg = 'Choose one option.';
+        } else if (el instanceof HTMLInputElement && el.type === 'checkbox') {
+          bad = !el.checked; msg = 'Tick this box so we can reply to you.';
+        } else if (el instanceof HTMLInputElement && el.type === 'email') {
+          bad = !el.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim());
+          msg = el.value.trim() ? 'Enter an email address like name@brand.com.' : 'Enter your email address.';
+        } else {
+          bad = !el.value.trim();
+          if (el.tagName === 'SELECT') msg = 'Choose an option.';
+        }
+        if (bad) { addError(el, msg); first ??= el; }
+      });
+      if (step.contains(fileInput)) {
+        const fp = fileProblem();
+        if (fp) { addError(fileInput, fp); first ??= dropzone; }
+      }
+      if (first) (first as HTMLElement).focus();
+      return !first;
+    };
+
+    // ---------- Steps ----------
+    const show = (i: number, dir: 'fwd' | 'back' = 'fwd') => {
+      steps.forEach((s, n) => {
+        s.classList.toggle('is-current', n === i);
+        s.classList.toggle('from-back', n === i && dir === 'back');
+      });
+      current = i;
+      back.hidden = i === 0;
+      next.hidden = i === steps.length - 1;
+      submit.hidden = i !== steps.length - 1;
+      progress.style.width = `${((i + 1) / steps.length) * 100}%`;
+      stepcount.textContent = `Step ${i + 1} of ${steps.length}: ${steps[i].dataset.title}`;
+      errorBox.hidden = true;
+    };
+    const focusStep = () => {
+      const legend = steps[current].querySelector('legend');
+      const top = form.getBoundingClientRect().top + window.scrollY - 90;
+      if (window.scrollY > top) window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+      const firstInput = steps[current].querySelector<HTMLElement>('input:not([type=hidden]), select, textarea');
+      (firstInput || legend as HTMLElement)?.focus({ preventScroll: true });
+    };
+    next.addEventListener('click', () => {
+      if (!validateStep(steps[current])) return;
+      show(current + 1); focusStep();
+    });
+    back.addEventListener('click', () => { show(current - 1, 'back'); focusStep(); });
+    form.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && current < steps.length - 1) {
+        e.preventDefault(); next.click();
+      }
+    });
+    show(0);
+    renderSummary();
+
+    // ---------- Submit ----------
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      for (let i = 0; i < steps.length; i++) {
+        if (!validateStep(steps[i])) { show(i); validateStep(steps[i]); return; }
+      }
+      if (!endpoint) {
+        errorBox.hidden = false;
+        errorBox.innerHTML = '';
+        errorBox.append('The quote form is not connected yet. Please email your request to ');
+        const a = document.createElement('a');
+        a.href = 'mailto:' + (root.dataset.email || '');
+        a.textContent = root.dataset.email || 'our email';
+        errorBox.append(a, ' or message us on WhatsApp.');
+        return;
+      }
+      submit.disabled = true;
+      submit.textContent = 'Sending…';
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(String(res.status));
+        (window as any).tlhTrack?.('quote_submit', { category: cat.value });
+        root.classList.add('is-done');
+        const done = root.querySelector<HTMLElement>('[data-q-done]')!;
+        done.hidden = false;
+        done.focus();
+        window.scrollTo({ top: root.getBoundingClientRect().top + window.scrollY - 100, behavior: reduce ? 'auto' : 'smooth' });
+      } catch {
+        errorBox.hidden = false;
+        errorBox.textContent = 'Your request did not send. Check your connection and try again, or message us on WhatsApp.';
+        submit.disabled = false;
+        submit.textContent = 'Send quote request';
+      }
+    });
+  }
+</script>

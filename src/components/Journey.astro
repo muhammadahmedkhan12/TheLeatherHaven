@@ -1,0 +1,103 @@
+---
+// M1 Journey line: a saddle stitch draws itself down the six steps as the
+// visitor scrolls, and each step lights up when the stitch reaches it.
+// With reduced motion or no JavaScript, the full line and all steps show at once.
+import { steps } from '../data/content';
+interface Props { compact?: boolean; }
+const { compact = false } = Astro.props;
+---
+<ol class:list={['journey', { compact }]} data-journey>
+  <span class="journey-track" aria-hidden="true"><span class="journey-thread"></span></span>
+  {steps.map((s, i) => (
+    <li class="journey-step" data-step>
+      <span class="journey-marker" aria-hidden="true">{i + 1}</span>
+      <div class="journey-body">
+        <h3>{s.title}</h3>
+        {compact ? (
+          <p class="muted">{s.you}</p>
+        ) : (
+          <div class="journey-detail">
+            <div><p class="detail-label">What we do</p><p>{s.we}</p></div>
+            <div><p class="detail-label">What you get</p><p>{s.you}</p></div>
+          </div>
+        )}
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .journey {
+    --p: 1; /* scroll progress 0–1, set by script */
+    position: relative;
+    list-style: none; margin: 0; padding: 0 0 0 4.25rem;
+    display: grid; gap: var(--space-4);
+  }
+  .journey.compact { gap: var(--space-3); }
+  .journey-track {
+    position: absolute; left: 1.35rem; top: 0.6rem; bottom: 0.6rem; width: 2px;
+    background: var(--line); border-radius: 2px;
+  }
+  .journey-thread {
+    position: absolute; inset: 0 0 auto 0;
+    height: calc(var(--p) * 100%);
+    background: var(--saddle); border-radius: 2px;
+  }
+  .journey-step { position: relative; }
+  .journey-marker {
+    position: absolute; left: -4.25rem; top: -0.15rem;
+    width: 2.75rem; height: 2.75rem; border-radius: 50%;
+    display: grid; place-items: center;
+    font: 500 1.05rem/1 var(--font-display);
+    background: var(--paper); color: var(--muted);
+    border: 1.5px solid var(--line);
+    transition: background-color 300ms var(--ease), color 300ms var(--ease), border-color 300ms var(--ease), transform 300ms var(--ease);
+  }
+  .section-sand .journey-marker { background: var(--sand); }
+  .journey:not(.is-live) .journey-marker,
+  .journey-step.is-reached .journey-marker {
+    background: var(--saddle); color: #fff9f2; border-color: var(--saddle);
+  }
+  .journey-step h3 { font-size: var(--step-2); margin-bottom: 0.4rem; transition: color 300ms var(--ease); }
+  .journey.compact h3 { font-size: 1.35rem; }
+  .journey.is-live .journey-step:not(.is-reached) h3 { color: #6f6359; }
+  .journey-body p { margin-bottom: 0; }
+  .journey-detail { display: grid; gap: 1rem; margin-top: 0.75rem; }
+  @media (min-width: 760px) { .journey-detail { grid-template-columns: 1fr 1fr; gap: 2rem; } }
+  .detail-label { font-size: var(--step--1); font-weight: 600; color: var(--saddle-deep); margin-bottom: 0.25rem !important; }
+  .journey-detail > div:last-child {
+    background: var(--hide); border-radius: var(--radius); padding: 0.9rem 1.1rem;
+  }
+  .section-sand .journey-detail > div:last-child { background: var(--paper); }
+  @media (max-width: 520px) {
+    .journey { padding-left: 3.4rem; }
+    .journey-track { left: 1.1rem; }
+    .journey-marker { left: -3.4rem; width: 2.3rem; height: 2.3rem; font-size: 0.95rem; }
+  }
+</style>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-journey]').forEach((list) => {
+    const items = Array.from(list.querySelectorAll<HTMLElement>('[data-step]'));
+    if (reduce) return; // static: full line, every step shown as reached
+    list.classList.add('is-live');
+
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const r = list.getBoundingClientRect();
+      const anchor = window.innerHeight * 0.62; // the stitch "needle" sits a little below mid-screen
+      const p = Math.min(1, Math.max(0, (anchor - r.top) / r.height));
+      list.style.setProperty('--p', p.toFixed(4));
+      items.forEach((item) => {
+        const marker = item.getBoundingClientRect().top + 20;
+        item.classList.toggle('is-reached', marker <= anchor || p >= 0.999);
+      });
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+  });
+</script>

@@ -1,0 +1,75 @@
+---
+// F12 Catalogue download: visitor leaves name, business and email, then gets the PDF link.
+import { site } from '../config/site';
+import Icon from './Icon.astro';
+const endpoint = site.forms.catalogueEndpoint;
+---
+<div class="cat-dl" data-catalogue data-endpoint={endpoint} data-pdf={site.cataloguePdf} data-email={site.email}>
+  <div class="cat-copy">
+    <h2>Get the wholesale catalogue</h2>
+    <p class="muted">All ten hair-on cowhide styles with codes, trims and private label options, in one PDF for your buying team.</p>
+  </div>
+  <form class="cat-form" action={endpoint || undefined} method="post" data-catalogue-form novalidate>
+    <input type="hidden" name="_subject" value="Catalogue download: The Leather Haven" />
+    <input type="text" name="_gotcha" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <div class="cat-fields">
+      <label><span class="visually-hidden">Your name</span><input name="name" type="text" placeholder="Your name" autocomplete="name" required /></label>
+      <label><span class="visually-hidden">Business name</span><input name="company" type="text" placeholder="Business name" autocomplete="organization" required /></label>
+      <label><span class="visually-hidden">Email</span><input name="email" type="email" placeholder="Email" autocomplete="email" required /></label>
+    </div>
+    <button class="btn" type="submit" data-track="catalogue_request"><Icon name="download" />Email me the catalogue</button>
+    <p class="small cat-msg" data-catalogue-msg role="status"></p>
+  </form>
+</div>
+
+<style>
+  .cat-dl { display: grid; gap: 1.5rem; align-items: center; }
+  @media (min-width: 900px) { .cat-dl { grid-template-columns: 1fr 1.4fr; gap: 3rem; } }
+  .cat-copy h2 { font-size: var(--step-2); }
+  .cat-fields { display: grid; gap: 0.6rem; margin-bottom: 0.75rem; }
+  @media (min-width: 640px) { .cat-fields { grid-template-columns: repeat(3, 1fr); } }
+  .cat-fields input {
+    width: 100%; min-height: 48px; padding: 0.7rem 0.85rem; font: inherit;
+    border: 1.5px solid #5a4639; border-radius: var(--radius); background: #3a2c23; color: var(--paper);
+  }
+  .cat-fields input::placeholder { color: #bfae9c; }
+  .cat-fields input:focus { outline: none; border-color: var(--thread); }
+  .cat-fields input[aria-invalid='true'] { border-color: #ff9b8f; }
+  .cat-msg { margin: 0.75rem 0 0; min-height: 1.5em; color: #e4d8ca; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-catalogue]').forEach((root) => {
+    const form = root.querySelector<HTMLFormElement>('[data-catalogue-form]')!;
+    const msg = root.querySelector<HTMLElement>('[data-catalogue-msg]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      let ok = true;
+      form.querySelectorAll<HTMLInputElement>('input[required]').forEach((i) => {
+        const bad = !i.value.trim() || (i.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(i.value));
+        i.setAttribute('aria-invalid', String(bad));
+        if (bad) ok = false;
+      });
+      if (!ok) { msg.textContent = 'Fill in your name, business name and a valid email.'; return; }
+      const endpoint = root.dataset.endpoint;
+      if (!endpoint) {
+        msg.textContent = `Catalogue requests are not connected yet. Email ${root.dataset.email} and we will send it.`;
+        return;
+      }
+      msg.textContent = 'Sending…';
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error();
+        msg.innerHTML = '';
+        const a = document.createElement('a');
+        a.href = root.dataset.pdf || '#';
+        a.textContent = 'Download the catalogue (PDF)';
+        a.setAttribute('download', '');
+        msg.append('Thank you. ', a);
+        form.reset();
+      } catch {
+        msg.textContent = 'That did not send. Try again, or email us and we will send the catalogue.';
+      }
+    });
+  });
+</script>

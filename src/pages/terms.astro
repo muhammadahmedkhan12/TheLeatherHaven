@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../config/site';
+---
+<Base title="Terms" description="Terms of use for The Leather Haven website and sourcing services.">
+  <section class="page-hero"><div class="wrap-narrow">
+    <h1>Terms</h1>
+    <p class="lede">Draft for review. Have this checked by a lawyer before launch.</p>
+  </div></section>
+  <section class="section-tight"><div class="wrap-narrow legal">
+    <h2>Our role</h2>
+    <p>The Leather Haven acts as a sourcing partner. We select workshops in Pakistan, manage sampling and production, inspect goods and arrange shipping on your behalf, as set out in the quote you accept.</p>
+    <h2>Quotes and orders</h2>
+    <p>Prices, quantities, timelines and payment terms are confirmed in writing for each order. Website information, including timeline estimates and product photos, is a guide and not a binding offer.</p>
+    <h2>Natural materials</h2>
+    <p>Hair-on cowhide is a natural material. Pattern, colour and markings vary from piece to piece and are not defects. We send photos of your actual pieces for approval before shipping.</p>
+    <h2>Website content</h2>
+    <p>Photos and text on this website belong to The Leather Haven and may not be reused without permission.</p>
+    <h2>Contact</h2>
+    <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+  </div></section>
+</Base>
+<style>.legal h2 { font-size: 1.4rem; margin-top: 2rem; }</style>

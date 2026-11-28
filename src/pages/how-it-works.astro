@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Journey from '../components/Journey.astro';
+import CallToAction from '../components/CallToAction.astro';
+---
+<Base title="How it works" description="From your first message to delivery at your door: how The Leather Haven sources, samples, inspects and ships your leather products from Pakistan.">
+  <section class="page-hero">
+    <div class="wrap">
+      <h1>We run your order from first sample to your door.</h1>
+      <p class="lede">You tell us what you want. We choose the workshop, manage the samples, follow production, inspect every piece and ship it to you. Here is what happens at each step and what you receive.</p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="wrap-narrow">
+      <Journey />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap included">
+      <div class="panel">
+        <h2>What’s included</h2>
+        <ul class="tick-cols">
+          <li>Workshop selection and price negotiation</li>
+          <li>Sample making and revisions</li>
+          <li>Your logo, trim and hardware choices</li>
+          <li>Production follow-up with photo updates</li>
+          <li>Inspection report with photos and video</li>
+          <li>Packing to export standard</li>
+          <li>Export documents from Pakistan</li>
+          <li>Air or sea freight to your door or warehouse</li>
+        </ul>
+      </div>
+      <div class="charge">
+        <h2>How we charge</h2>
+        <!-- TODO: confirm the fee model (percentage, fixed fee or both) and state it here. -->
+        <p>Our fee is built into the quote you receive. You see one clear price for the products and our service, with no charges added after you approve it.</p>
+        <p class="muted">Samples, freight and import duties depend on your order and destination, and are listed separately in the quote so you know exactly what you are paying for.</p>
+      </div>
+    </div>
+  </section>
+
+  <CallToAction />
+</Base>
+
+<style>
+  .included { display: grid; gap: 2.5rem; }
+  @media (min-width: 980px) { .included { grid-template-columns: 1.3fr 1fr; gap: 4rem; align-items: start; } }
+  .included h2, .charge h2 { font-size: var(--step-2); }
+  .tick-cols { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem 2rem; }
+  @media (min-width: 640px) { .tick-cols { grid-template-columns: 1fr 1fr; } }
+  .tick-cols li { position: relative; padding-left: 1.6rem; }
+  .tick-cols li::before { content: ''; position: absolute; left: 0.15rem; top: 0.35rem; width: 0.45rem; height: 0.8rem; border: solid var(--saddle); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .charge { padding-top: var(--space-4); }
+</style>

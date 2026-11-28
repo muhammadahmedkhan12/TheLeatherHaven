@@ -1,0 +1,72 @@
+---
+// "No two hides alike": close-ups taken from six different bags.
+// Choosing a swatch shows it large with the bag it came from.
+import { hideSwatches } from '../data/products';
+const first = hideSwatches[0];
+---
+<div class="hides" data-hides>
+  <figure class="hide-feature">
+    <img src={first.src} alt={`Close-up of ${first.from}`} width="800" height="800" data-hide-main />
+    <figcaption><span data-hide-from>{first.from}</span></figcaption>
+  </figure>
+  <div class="hide-side">
+  <slot />
+  <div class="hide-picker" role="radiogroup" aria-label="Choose a hide to view">
+    {hideSwatches.map((h, i) => (
+      <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} class="hide-swatch" data-src={h.src} data-from={h.from} aria-label={h.from}>
+        <img src={h.src} alt="" width="400" height="400" loading="lazy" decoding="async" />
+      </button>
+    ))}
+  </div>
+  </div>
+</div>
+
+<style>
+  .hides { display: grid; gap: 2rem; align-items: center; }
+  @media (min-width: 860px) { .hides { grid-template-columns: 1fr 1fr; gap: clamp(2.5rem, 6vw, 5rem); } }
+  .hide-side :global(h2) { margin-bottom: 0.75rem; }
+  .hide-side :global(.lede) { margin-bottom: 2rem; }
+  .hide-feature { margin: 0; position: relative; }
+  .hide-feature img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-lg); transition: opacity 220ms var(--ease); }
+  .hide-feature img.is-swapping { opacity: 0.25; }
+  .hide-feature figcaption { margin-top: 0.75rem; font-size: var(--step--1); color: var(--muted); }
+  .hide-picker { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.6rem; }
+  @media (max-width: 480px) { .hide-picker { grid-template-columns: repeat(3, 1fr); } }
+  .hide-swatch {
+    padding: 0; border: 0; background: none; cursor: pointer; border-radius: 10px; overflow: hidden;
+    outline: 2px solid transparent; outline-offset: 2px; opacity: 0.7;
+    transition: outline-color 180ms var(--ease), opacity 180ms var(--ease);
+  }
+  .hide-swatch img { aspect-ratio: 1; object-fit: cover; width: 100%; }
+  .hide-swatch:hover { opacity: 1; }
+  .hide-swatch[aria-checked='true'] { outline-color: var(--ink); opacity: 1; }
+  .hide-swatch:focus-visible { outline-color: var(--ink); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hides]').forEach((root) => {
+    const main = root.querySelector<HTMLImageElement>('[data-hide-main]');
+    const from = root.querySelector<HTMLElement>('[data-hide-from]');
+    const swatches = Array.from(root.querySelectorAll<HTMLButtonElement>('.hide-swatch'));
+    const select = (btn: HTMLButtonElement) => {
+      swatches.forEach((s) => s.setAttribute('aria-checked', String(s === btn)));
+      if (!main) return;
+      main.classList.add('is-swapping');
+      setTimeout(() => {
+        main.src = btn.dataset.src || '';
+        main.alt = `Close-up of ${btn.dataset.from}`;
+        if (from) from.textContent = btn.dataset.from || '';
+        main.classList.remove('is-swapping');
+      }, 160);
+    };
+    swatches.forEach((s, i) => {
+      s.addEventListener('click', () => select(s));
+      s.addEventListener('keydown', (e) => {
+        if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
+        e.preventDefault();
+        const next = swatches[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + swatches.length) % swatches.length];
+        next.focus(); select(next);
+      });
+    });
+  });
+</script>

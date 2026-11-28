@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import Hotspots from '../components/Hotspots.astro';
+import CallToAction from '../components/CallToAction.astro';
+const stages = [
+  { title: 'At sampling', text: 'We check the hide grade, hair direction, trim leather, stitching and hardware against your brief before the sample is sent to you.' },
+  { title: 'During production', text: 'We visit the workshop, compare work in progress with the approved sample and fix problems before they repeat across the order.' },
+  { title: 'Before shipping', text: 'We inspect your finished pieces, photograph and film them, and only pack the ones that pass. Anything that fails is corrected or remade.' },
+];
+---
+<Base title="Quality and expertise" description="How The Leather Haven checks hair-on cowhide bags at sampling, during production and before shipping, backed by 25+ years in leather chemicals.">
+  <section class="page-hero">
+    <div class="wrap">
+      <h1>We check the leather from the inside out.</h1>
+      <p class="lede">Our founder’s father has spent more than 25 years in leather chemicals, the part of the industry that decides how leather looks, feels and lasts. That is how we judge every hide, finish and stitch before your order leaves Karachi.</p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="wrap"><Hotspots /></div>
+  </section>
+
+  <section class="section section-sand">
+    <div class="wrap">
+      <div class="section-head"><h2>Three checks on every order</h2></div>
+      <ol class="stages">
+        {stages.map((s, i) => (
+          <li><span class="stage-num">{i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap expertise">
+      <div>
+        <h2>Why leather chemistry matters to you</h2>
+        <p class="lede">Tanning and finishing chemicals decide softness, colour, how hair holds, and whether leather passes chemical testing in your market.</p>
+      </div>
+      <dl class="exp-list">
+        <div><dt>Hide and finish quality</dt><dd>We spot weak tanning, poor finishes and shortcuts that are invisible in a photo.</dd></div>
+        <div><dt>The right leather for the price</dt><dd>We recommend leather that suits your product and budget, not just what a workshop has in stock.</dd></div>
+        <div><dt>Testing and compliance</dt><dd>We know the restricted-substance rules buyers in the US, UK and EU ask about, and can arrange lab testing when you need reports.</dd></div>
+        <div><dt>Problems solved at the source</dt><dd>When a colour or finish is off, we know which process caused it and how the workshop can fix it.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="wrap"><div class="report panel">
+      <h2>See a sample inspection report</h2>
+      <!-- TODO: add an anonymised inspection report PDF to /public and link it here. -->
+      <p>Each order comes with a report listing every check, with photos and a short video of your pieces. Ask us for an example when you request a quote.</p>
+      <a class="btn" href="/quote/">Get a free sourcing quote</a>
+    </div></div>
+  </section>
+
+  <CallToAction />
+</Base>
+
+<style>
+  .stages { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.5rem; counter-reset: s; }
+  @media (min-width: 860px) { .stages { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; } }
+  .stages li { background: var(--paper); border-radius: var(--radius-lg); padding: 1.5rem; }
+  .stage-num { display: inline-grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--saddle); color: #fff9f2; font: 500 1rem/1 var(--font-display); margin-bottom: 1rem; }
+  .expertise { display: grid; gap: 2.5rem; }
+  @media (min-width: 980px) { .expertise { grid-template-columns: 1fr 1.2fr; gap: 4rem; } }
+  .exp-list { margin: 0; display: grid; gap: 1.5rem; }
+  .exp-list dt { font: 600 1.25rem/1.25 var(--font-display); margin-bottom: 0.3rem; }
+  .exp-list dd { margin: 0; color: var(--muted); }
+  .report { max-width: 820px; } .report h2 { font-size: var(--step-2); }
+</style>

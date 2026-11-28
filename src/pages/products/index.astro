@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import CatalogueForm from '../../components/CatalogueForm.astro';
+import CallToAction from '../../components/CallToAction.astro';
+import { categories } from '../../data/products';
+---
+<Base title="Products" description="Hair-on cowhide weekenders, duffels, totes, shoulder bags and rugs, made in Pakistan for boutiques and brands. Private label available.">
+  <section class="page-hero">
+    <div class="wrap">
+      <h1>The hair-on cowhide collection</h1>
+      <p class="lede">Bags and rugs cut from real hide, so no two are the same. Every style can carry your logo, your choice of leather trim and your hardware finish.</p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="wrap cats">
+      {categories.map((c) => (
+        <a class:list={['cat', { soon: c.status === 'coming-soon' }]} href={`/products/${c.slug}/`}>
+          <span class="cat-img"><img src={c.cover} alt="" width="920" height="650" loading="lazy" /></span>
+          <span class="cat-body">
+            <span class="cat-name">{c.name}</span>
+            <span class="muted">{c.short}</span>
+            <span class="cat-meta">{c.status === 'ready' ? `${c.products.length} styles` : 'Coming soon'}</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section-tight section-dark">
+    <div class="wrap"><CatalogueForm /></div>
+  </section>
+
+  <CallToAction title="Have your own design?" text="Upload your sketches, tech pack or reference photos in the quote form. We will tell you which workshop can make it and at what price." />
+</Base>
+
+<style>
+  .cats { display: grid; gap: 1.5rem; }
+  @media (min-width: 760px) { .cats { grid-template-columns: 1fr 1fr; } }
+  .cat { display: flex; flex-direction: column; text-decoration: none; color: var(--ink); background: var(--hide); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
+  .cat-img { aspect-ratio: 920 / 650; overflow: hidden; display: block; }
+  .cat-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 500ms var(--ease); }
+  .cat:hover .cat-img img { transform: scale(1.03); }
+  .cat.soon .cat-img img { filter: grayscale(0.6) opacity(0.7); }
+  .cat-body { display: grid; gap: 0.35rem; padding: 1.25rem 1.4rem 1.5rem; }
+  .cat-name { font: 600 var(--step-2)/1.15 var(--font-display); }
+  .cat-meta { font-size: var(--step--1); font-weight: 600; color: var(--saddle-deep); margin-top: 0.35rem; }
+  .cat:hover { color: var(--ink); }
+  .cat:hover .cat-name { text-decoration: underline; text-decoration-color: var(--thread); text-underline-offset: 4px; }
+</style>

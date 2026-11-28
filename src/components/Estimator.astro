@@ -1,0 +1,210 @@
+---
+// M7 Timeline estimator: pick a quantity and shipping method to see a typical
+// sample-to-delivery timeline. Ranges live in src/data/content.ts.
+import { estimator, quantityRanges } from '../data/content';
+const ship = Object.keys(estimator.shipping);
+const data = JSON.stringify(estimator);
+---
+<div class="estimator" data-estimator data-estimator-values={data}>
+  <div class="est-controls">
+    <fieldset>
+      <legend>Order quantity</legend>
+      <div class="chips">
+        {quantityRanges.map((q, i) => (
+          <label class="chip"><input type="radio" name="est-qty" value={q} checked={i === 1} /><span>{q} pieces</span></label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Shipping method</legend>
+      <div class="chips">
+        {ship.map((s, i) => (
+          <label class="chip">
+            <input type="radio" name="est-ship" value={s} checked={i === 0} />
+            <span>{s === 'Air' ? 'Air freight (express)' : 'Sea freight (economical)'}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <p class="est-controls-note small muted">Timelines include sourcing the hide, workshop scheduling, hand inspection, and export paperwork from Karachi.</p>
+  </div>
+
+  <div class="est-result" aria-live="polite">
+    <span class="est-kicker">Estimated timeline</span>
+    <p class="est-total"><span data-est-total>—</span></p>
+    <p class="est-sub">from your first message to delivery</p>
+    <div class="est-bar" data-est-bar aria-hidden="true">
+      <span data-seg="sampling"></span><span data-seg="production"></span><span data-seg="qc"></span><span data-seg="shipping"></span>
+    </div>
+    <ul class="est-legend" data-est-legend>
+      <li><i class="k-sampling"></i><span>Sampling</span><b data-leg="sampling"></b></li>
+      <li><i class="k-production"></i><span>Production</span><b data-leg="production"></b></li>
+      <li><i class="k-qc"></i><span>Quality check &amp; packing</span><b data-leg="qc"></b></li>
+      <li><i class="k-shipping"></i><span>Shipping</span><b data-leg="shipping"></b></li>
+    </ul>
+    <p class="small est-note">Typical guide based on workshop capacity — exact dates are confirmed in your quote.</p>
+  </div>
+</div>
+
+<style>
+  .estimator {
+    display: grid;
+    grid-template-columns: 1fr;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    background: var(--hide);
+  }
+  @media (min-width: 900px) {
+    .estimator { grid-template-columns: 1.05fr 1.15fr; }
+  }
+
+  .est-controls {
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  fieldset { border: 0; margin: 0 0 1.5rem; padding: 0; }
+  legend {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink);
+    margin-bottom: 0.7rem;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0.5rem 1rem;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--paper);
+    color: var(--ink); font-size: 0.95rem; font-weight: 450;
+    cursor: pointer;
+    transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease), box-shadow 160ms var(--ease);
+  }
+  .chip span:hover { border-color: var(--saddle); }
+  .chip input:checked + span {
+    background: var(--saddle);
+    color: #fff9f2;
+    border-color: var(--saddle);
+    box-shadow: 0 2px 8px rgb(164 86 46 / 0.24);
+  }
+  .chip input:focus-visible + span { outline: 2px solid var(--saddle); outline-offset: 2px; }
+  .est-controls-note {
+    margin: auto 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    max-width: 44ch;
+  }
+
+  /* High-contrast warm espresso readout with cohesive limited leather tones */
+  .est-result {
+    background: var(--espresso);
+    color: var(--paper);
+    padding: clamp(1.75rem, 3.5vw, 2.75rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .est-kicker {
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--thread);
+    letter-spacing: 0.02em;
+    margin-bottom: 0.45rem;
+  }
+  .est-total {
+    font: 500 clamp(2.4rem, 5vw, 3.35rem)/1.02 var(--font-display);
+    color: #fffaf3;
+    margin: 0;
+    letter-spacing: -0.015em;
+  }
+  .est-sub {
+    margin: 0.45rem 0 1.5rem;
+    color: #cfc1b2;
+    font-size: 0.95rem;
+  }
+
+  .est-bar {
+    display: flex;
+    height: 12px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgb(255 255 255 / 0.08);
+    gap: 3px;
+    padding: 2px;
+  }
+  .est-bar span {
+    height: 100%;
+    flex: 0 0 0%;
+    border-radius: 999px;
+    transition: flex-basis 450ms var(--ease);
+  }
+  /* Limited 4-tone warm leather palette */
+  [data-seg='sampling'], .k-sampling { background: #e3be92; }
+  [data-seg='production'], .k-production { background: #c46839; }
+  [data-seg='qc'], .k-qc { background: #9b4822; }
+  [data-seg='shipping'], .k-shipping { background: #766457; }
+
+  .est-legend {
+    list-style: none;
+    padding: 0;
+    margin: 1.35rem 0 1.25rem;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+  }
+  .est-legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.62rem 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    font-size: 0.95rem;
+    color: #e7ddd1;
+  }
+  .est-legend i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .est-legend b {
+    font-weight: 600;
+    color: #fffaf3;
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .est-note {
+    margin: 0;
+    color: #b7a899;
+  }
+</style>
+
+<script>
+  type Range = [number, number];
+  document.querySelectorAll<HTMLElement>('[data-estimator]').forEach((root) => {
+    const v = JSON.parse(root.dataset.estimatorValues || '{}');
+    const fmt = (r: Range) => (r[0] === r[1] ? `${r[0]} wk` : `${r[0]}–${r[1]} wk`);
+    const render = () => {
+      const qty = (root.querySelector('input[name="est-qty"]:checked') as HTMLInputElement)?.value;
+      const ship = (root.querySelector('input[name="est-ship"]:checked') as HTMLInputElement)?.value;
+      const parts: Record<string, Range> = {
+        sampling: v.sampling, production: v.production[qty], qc: v.qc, shipping: v.shipping[ship],
+      };
+      const lo = Object.values(parts).reduce((a, r) => a + r[0], 0);
+      const hi = Object.values(parts).reduce((a, r) => a + r[1], 0);
+      const mids = Object.fromEntries(Object.entries(parts).map(([k, r]) => [k, (r[0] + r[1]) / 2]));
+      const sum = Object.values(mids).reduce((a, b) => a + b, 0);
+      root.querySelector('[data-est-total]')!.textContent = `${lo}–${hi} weeks`;
+      Object.entries(parts).forEach(([k, r]) => {
+        const seg = root.querySelector<HTMLElement>(`[data-seg="${k}"]`);
+        if (seg) seg.style.flexBasis = `${(mids[k] / sum) * 100}%`;
+        const leg = root.querySelector<HTMLElement>(`[data-leg="${k}"]`);
+        if (leg) leg.textContent = fmt(r);
+      });
+    };
+    root.addEventListener('change', render);
+    render();
+  });
+</script>

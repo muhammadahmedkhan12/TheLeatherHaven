@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import CallToAction from '../components/CallToAction.astro';
+import { site } from '../config/site';
+---
+<Base title="About us" description="The Leather Haven is a father-and-son leather sourcing business in Karachi, built on 25+ years in Pakistan's leather chemical industry.">
+  <section class="page-hero">
+    <div class="wrap">
+      <h1>From the tannery floor to your shelf</h1>
+      <p class="lede">A father-and-son business from Karachi, built on more than 25 years in Pakistan’s leather industry.</p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="wrap story">
+      <figure class="story-photo">
+        <img src="/images/site/about-workshop.jpg" alt="Artisan hands saddle-stitching leather in a wooden stitching pony" width="1200" height="800" loading="lazy" />
+        <!-- TODO: replace with a real photo of Ahmed and his father at a workshop or tannery -->
+      </figure>
+      <div class="story-text">
+        <!-- TODO: Ahmed to review and approve this text in his own words. -->
+        <p class="first">My name is Ahmed. I’m an undergraduate student in Karachi, and I grew up around leather.</p>
+        <p>My father has worked in Pakistan’s leather industry for more than 25 years, supplying leather chemicals to tanneries and manufacturers. Over those years he has built connections with workshops across Pakistan and worked with every kind of leather used in leather goods.</p>
+        <p>Leather chemicals decide how leather looks, feels and lasts: its softness, colour, finish, and whether it passes chemical testing in your market. Because my father has spent his career on that side of the industry, he judges leather from the inside, not just by how a finished product looks.</p>
+        <p>We started The Leather Haven because we saw how hard it is for brands abroad to find a reliable workshop in Pakistan, and to trust that the bulk order will match the sample. I handle communication, planning and keeping you updated. My father brings the industry knowledge and the workshop relationships. Together, we take care of your order from the first sample to delivery.</p>
+        <p class="sign">Ahmed and his father, Karachi</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-sand">
+    <div class="wrap">
+      <div class="section-head"><h2>What our background means for your order</h2></div>
+      <dl class="roles">
+        <div><dt>25+ years in leather chemicals</dt><dd>We spot poor tanning, weak finishes and quality shortcuts before they reach you.</dd></div>
+        <div><dt>Experience with every leather type</dt><dd>We recommend the right leather for your product and price.</dd></div>
+        <div><dt>Workshop connections across Pakistan</dt><dd>We match your order to a workshop that fits it, instead of pushing one supplier.</dd></div>
+        <div><dt>A founder who answers</dt><dd>Fast replies and clear updates on WhatsApp and email, from someone who knows your order personally.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="wrap-narrow">
+      <h2 class="h-small">Business details</h2>
+      <!-- TODO: add registration number and full office address. -->
+      <p>The Leather Haven, {site.address}.<br />Email <a href={`mailto:${site.email}`}>{site.email}</a></p>
+    </div>
+  </section>
+
+  <CallToAction />
+</Base>
+
+<style>
+  .story { display: grid; gap: 2.5rem; align-items: start; }
+  @media (min-width: 900px) { .story { grid-template-columns: 0.75fr 1.25fr; gap: 4.5rem; } }
+  .story-photo { margin: 0; border-radius: var(--radius-lg); overflow: hidden; position: relative; }
+  .story-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 45%; }
+  .story-text p { font-size: 1.12rem; line-height: 1.7; }
+  .story-text .first { font: 500 clamp(1.5rem, 2.8vw, 2rem)/1.3 var(--font-display); margin-bottom: 1.5rem; }
+  .sign { font-family: var(--font-display); font-style: italic; color: var(--saddle-deep); margin-top: 2rem; }
+  .roles { margin: 0; display: grid; gap: 1.5rem 3rem; }
+  @media (min-width: 760px) { .roles { grid-template-columns: 1fr 1fr; } }
+  .roles div { border-top: 1px solid #cfc2b1; padding-top: 1.25rem; }
+  .roles dt { font: 600 1.25rem/1.25 var(--font-display); margin-bottom: 0.3rem; }
+  .roles dd { margin: 0; color: var(--muted); }
+  .h-small { font-size: var(--step-2); }
+</style>

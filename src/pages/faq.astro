@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import CallToAction from '../components/CallToAction.astro';
+import { faqs } from '../data/content';
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Base title="FAQ" description="Answers on minimum orders, samples, lead times, fees, branding, quality checks and shipping to the USA, UK and Europe." schema={schema}>
+  <section class="page-hero">
+    <div class="wrap">
+      <h1>Questions buyers ask us</h1>
+      <p class="lede">Minimum orders, samples, timelines, fees and shipping. If your question isn’t here, ask us on WhatsApp.</p>
+    </div>
+  </section>
+  <section class="section-tight">
+    <div class="wrap-narrow">
+      <label class="faq-search">
+        <span class="visually-hidden">Search questions</span>
+        <input type="search" placeholder="Search questions, e.g. samples" data-faq-search />
+      </label>
+      <div class="faq-list" data-faq-list>
+        {faqs.map((f) => (
+          <details class="faq">
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+      <p class="muted" data-faq-empty hidden>No questions match. Ask us directly on WhatsApp or in the quote form.</p>
+    </div>
+  </section>
+  <CallToAction />
+</Base>
+
+<style>
+  .faq-search input { width: 100%; min-height: 52px; padding: 0.8rem 1rem; font: inherit; border: 1.5px solid var(--line); border-radius: 999px; background: var(--hide); margin-bottom: 1.5rem; }
+  .faq-search input:focus { outline: none; border-color: var(--saddle); box-shadow: 0 0 0 3px rgb(164 86 46 / 0.18); }
+  .faq { border-bottom: 1px solid var(--line); }
+  .faq summary {
+    list-style: none; cursor: pointer; padding: 1.25rem 2.5rem 1.25rem 0; position: relative;
+    font: 500 1.2rem/1.35 var(--font-display);
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: ''; position: absolute; right: 0.5rem; top: 50%; width: 12px; height: 12px; margin-top: -9px;
+    border: solid var(--saddle); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 200ms var(--ease);
+  }
+  .faq[open] summary::after { transform: rotate(-135deg); margin-top: -3px; }
+  .faq p { padding-bottom: 1.25rem; color: var(--muted); margin: 0; }
+  .faq[open] p { animation: faq-in 240ms var(--ease); }
+  @keyframes faq-in { from { opacity: 0; transform: translateY(-4px); } }
+</style>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('[data-faq-search]');
+  const items = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-faq-list] details'));
+  const empty = document.querySelector<HTMLElement>('[data-faq-empty]');
+  input?.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    let shown = 0;
+    items.forEach((d) => {
+      const match = !q || d.textContent!.toLowerCase().includes(q);
+      d.hidden = !match;
+      if (match) shown++;
+    });
+    if (empty) empty.hidden = shown > 0;
+  });
+</script>

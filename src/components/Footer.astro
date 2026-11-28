@@ -1,0 +1,76 @@
+---
+import { site, nav, whatsappLink } from '../config/site';
+import { categories } from '../data/products';
+import Icon from './Icon.astro';
+import LogoMark from './LogoMark.astro';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer section-dark">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <LogoMark size={34} variant="light" />
+        <p class="footer-name">The Leather Haven</p>
+      </div>
+      <p class="muted">Leather sourcing from Karachi, Pakistan. We find the right workshop and manage your order from sampling to delivery.</p>
+      <a href="/quote/" class="btn">Get a free sourcing quote</a>
+    </div>
+
+    <div>
+      <p class="footer-title">Company</p>
+      <ul>
+        {nav.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
+        <li><a href="/quote/">Get a quote</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <p class="footer-title">Products</p>
+      <ul>
+        {categories.map((c) => <li><a href={`/products/${c.slug}/`}>{c.name}</a></li>)}
+      </ul>
+    </div>
+
+    <div>
+      <p class="footer-title">Contact</p>
+      <ul class="contact-list">
+        <li><Icon name="mail" size={18} /><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><Icon name="whatsapp" size={18} /><a href={whatsappLink()} target="_blank" rel="noopener">{site.whatsappDisplay}</a></li>
+        <li><Icon name="pin" size={18} /><span>{site.address}</span></li>
+      </ul>
+      <div class="social">
+        <a href={site.social.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" /></a>
+        <a href={site.social.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><Icon name="linkedin" /></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap footer-base">
+    <hr class="rule" />
+    <div class="footer-legal">
+      <span>© {year} The Leather Haven, Karachi</span>
+      <span><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms</a></span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { padding-block: var(--space-5) var(--space-3); }
+  .footer-grid { display: grid; gap: var(--space-4); grid-template-columns: 1fr; }
+  @media (min-width: 720px) { .footer-grid { grid-template-columns: 1.6fr 1fr 1fr 1.4fr; } }
+  .footer-logo { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.75rem; }
+  .footer-name { font: 600 1.55rem/1.1 var(--font-display); margin: 0; }
+  .footer-brand p { max-width: 36ch; }
+  .footer-title { font-weight: 600; margin-bottom: 0.75rem; color: var(--paper); }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  a { color: #e4d8ca; text-decoration: none; }
+  a:hover { color: #fff; text-decoration: underline; text-decoration-color: #e4d8ca; }
+  .contact-list li { display: flex; gap: 0.6rem; align-items: center; color: #e4d8ca; }
+  .contact-list :global(svg) { color: var(--thread); }
+  .social { display: flex; gap: 0.75rem; margin-top: 1rem; }
+  .social a { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #5a4639; border-radius: 50%; }
+  .social a:hover { border-color: #e4d8ca; }
+  .footer-base { margin-top: var(--space-4); }
+  .footer-legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-top: 1.25rem; font-size: var(--step--1); color: #bfb1a2; }
+  .footer-legal span:last-child { display: flex; gap: 1.25rem; }
+</style>

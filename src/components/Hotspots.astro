@@ -1,0 +1,91 @@
+---
+// M4 Inspection hotspots: four points on a real bag photo. Choosing one shows what we check there.
+// Positions are percentages of the photo. TODO: add example QC photos to each point when available.
+const points = [
+  { id: 'hair', x: 20, y: 58, title: 'Hide & grain', text: 'Even coat or clean full-grain surface with no scars, bald patches or peeling finish. Panels matched consistently across every piece.' },
+  { id: 'stitching', x: 25, y: 36, title: 'Stitching', text: 'Straight, even stitch length on handles, straps and seams. No loose threads, skipped stitches or puckering. Stress points riveted securely.' },
+  { id: 'hardware', x: 32, y: 40, title: 'Hardware', text: 'Clasps, rings, rivets and zips open and close smoothly. Finish matches your spec (silver or antique brass) with no scratches or oxidation.' },
+  { id: 'lining', x: 28, y: 20, title: 'Handles & edge finish', text: 'Handles rolled and anchored properly, leather edges sealed cleanly, and interior lining fitted flat without wrinkles.' },
+];
+---
+<div class="hotspots" data-hotspots>
+  <div class="hs-figure">
+    <img src="/images/site/quality-bag.jpg" alt="Structured full-grain leather bags showing clean stitching, rivets and clasp hardware" width="1200" height="800" loading="lazy" />
+    {points.map((p, i) => (
+      <button
+        type="button"
+        class:list={['hs-dot', { 'is-active': i === 0 }]}
+        style={`left:${p.x}%;top:${p.y}%`}
+        data-hs={p.id}
+        aria-pressed={i === 0 ? 'true' : 'false'}
+        aria-controls="hs-panel"
+      >
+        <span class="visually-hidden">What we check: {p.title}</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="hs-panel" id="hs-panel" aria-live="polite">
+    <p class="kicker">What we check on every piece</p>
+    <div class="hs-tabs" role="group" aria-label="Inspection points">
+      {points.map((p, i) => (
+        <button type="button" class:list={['hs-tab', { 'is-active': i === 0 }]} data-hs={p.id} aria-pressed={i === 0 ? 'true' : 'false'}>{p.title}</button>
+      ))}
+    </div>
+    {points.map((p, i) => (
+      <div class="hs-detail" data-hs-detail={p.id} hidden={i !== 0}>
+        <h3>{p.title}</h3>
+        <p>{p.text}</p>
+      </div>
+    ))}
+    <p class="small muted">You receive photos and video of your actual pieces before they ship.</p>
+  </div>
+</div>
+
+<style>
+  .hotspots { display: grid; gap: 2rem; align-items: center; }
+  @media (min-width: 860px) { .hotspots { grid-template-columns: minmax(0, 0.8fr) 1fr; gap: 4rem; } }
+  .hs-figure { position: relative; border-radius: var(--radius-lg); overflow: hidden; max-width: 520px; }
+  .hs-figure img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .hs-dot {
+    position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+    border-radius: 50%; border: 2px solid #fff; background: rgb(164 86 46 / 0.9);
+    cursor: pointer; box-shadow: 0 2px 10px rgb(0 0 0 / 0.3);
+    transition: transform 180ms var(--ease), background-color 180ms var(--ease);
+  }
+  .hs-dot::after {
+    content: ''; position: absolute; inset: -8px; border-radius: 50%;
+    border: 2px solid rgb(255 255 255 / 0.8);
+    animation: hs-pulse 2.4s var(--ease) infinite;
+  }
+  .hs-dot.is-active { background: var(--ink); transform: scale(1.12); }
+  .hs-dot.is-active::after { animation: none; opacity: 0; }
+  .hs-dot:hover { transform: scale(1.12); }
+  @keyframes hs-pulse { 0% { transform: scale(0.7); opacity: 0.9; } 70%, 100% { transform: scale(1.35); opacity: 0; } }
+
+  .hs-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0 1.5rem; }
+  .hs-tab {
+    min-height: 44px; padding: 0.5rem 1rem; border-radius: 999px; cursor: pointer;
+    border: 1.5px solid var(--line); background: transparent; font: inherit; color: var(--ink);
+  }
+  .hs-tab.is-active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .hs-detail h3 { font-size: var(--step-2); }
+  .hs-detail { animation: hs-in 260ms var(--ease); min-height: 9rem; }
+  @keyframes hs-in { from { opacity: 0; transform: translateY(4px); } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hotspots]').forEach((root) => {
+    const controls = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-hs]'));
+    const details = Array.from(root.querySelectorAll<HTMLElement>('[data-hs-detail]'));
+    const select = (id: string) => {
+      controls.forEach((c) => {
+        const on = c.dataset.hs === id;
+        c.classList.toggle('is-active', on);
+        c.setAttribute('aria-pressed', String(on));
+      });
+      details.forEach((d) => (d.hidden = d.dataset.hsDetail !== id));
+    };
+    controls.forEach((c) => c.addEventListener('click', () => select(c.dataset.hs || '')));
+  });
+</script>

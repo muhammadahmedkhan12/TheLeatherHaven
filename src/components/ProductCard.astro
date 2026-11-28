@@ -1,0 +1,87 @@
+---
+// Product card.
+// M2 Hide flip: when a product has more than one photo (the same style cut from
+// different hides), a "See another hide" button cycles through them.
+// M3 Close-look zoom: tapping the photo opens the lightbox.
+import type { Product } from '../data/products';
+import Icon from './Icon.astro';
+interface Props { product: Product; category: string; }
+const { product, category } = Astro.props;
+const multiple = product.images.length > 1;
+---
+<article class="product" data-hideflip>
+  <div class="product-media">
+    {product.images.map((src, i) => (
+      <button
+        type="button"
+        class:list={['product-photo', { 'is-active': i === 0 }]}
+        data-zoom-src={src}
+        data-zoom-caption={`${product.code} ${product.name}`}
+        data-zoom-alt={`${product.name}, ${product.description}`}
+        aria-label={`Look closer at the ${product.name}`}
+        hidden={i !== 0}
+      >
+        <img src={src} alt={`${product.name}: ${product.description}`} width="920" height="650" loading="lazy" decoding="async" />
+      </button>
+    ))}
+    <span class="zoom-chip" aria-hidden="true"><Icon name="zoom" size={16} />Look closer</span>
+  </div>
+
+  <div class="product-body">
+    <p class="product-code">{product.code}</p>
+    <h3>{product.name}</h3>
+    <p class="muted">{product.description}</p>
+    {product.size && <p class="small"><strong>Size</strong> {product.size}</p>}
+    <div class="product-actions">
+      <a class="btn btn-small" href={`/quote/?product=${encodeURIComponent(product.code)}&category=${encodeURIComponent(category)}`} data-track="product_quote" data-track-label={product.code}>Quote this product</a>
+      {multiple && (
+        <button type="button" class="btn btn-small btn-ghost" data-hideflip-next>
+          See another hide <span class="flip-count" data-hideflip-count>1/{product.images.length}</span>
+        </button>
+      )}
+    </div>
+  </div>
+</article>
+
+<style>
+  .product { display: flex; flex-direction: column; background: var(--hide); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line); }
+  .product-media { position: relative; aspect-ratio: 920 / 650; background: var(--sand); overflow: hidden; }
+  .product-photo { all: unset; position: absolute; inset: 0; cursor: zoom-in; display: block; }
+  .product-photo:focus-visible { outline: 2px solid var(--saddle); outline-offset: -4px; }
+  .product-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; transition: transform 400ms var(--ease); }
+  .product-photo.is-entering { animation: hide-in 320ms var(--ease); }
+  @keyframes hide-in { from { opacity: 0; } }
+  .product-media:hover .product-photo img { transform: scale(1.03); }
+  .zoom-chip {
+    position: absolute; right: 10px; bottom: 10px; pointer-events: none;
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    padding: 0.35rem 0.65rem; border-radius: 999px;
+    background: rgb(31 26 22 / 0.72); color: #fbf6ef; font-size: 0.8rem;
+    opacity: 0; transform: translateY(4px); transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+  }
+  .product-media:hover .zoom-chip, .product-photo:focus-visible ~ .zoom-chip { opacity: 1; transform: none; }
+  @media (hover: none) { .zoom-chip { opacity: 1; transform: none; } }
+
+  .product-body { padding: 1.15rem 1.25rem 1.35rem; display: flex; flex-direction: column; flex: 1; }
+  .product-code { font-size: var(--step--1); font-weight: 600; color: var(--saddle-deep); margin-bottom: 0.2rem; letter-spacing: 0.04em; }
+  .product-body h3 { margin-bottom: 0.35rem; }
+  .product-body p { margin-bottom: 0.5rem; }
+  .product-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; padding-top: 0.75rem; }
+  .flip-count { font-size: 0.8rem; opacity: 0.75; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hideflip]').forEach((card) => {
+    const btn = card.querySelector<HTMLButtonElement>('[data-hideflip-next]');
+    const photos = Array.from(card.querySelectorAll<HTMLElement>('.product-photo'));
+    const count = card.querySelector<HTMLElement>('[data-hideflip-count]');
+    if (!btn || photos.length < 2) return;
+    let i = 0;
+    btn.addEventListener('click', () => {
+      photos[i].hidden = true; photos[i].classList.remove('is-active', 'is-entering');
+      i = (i + 1) % photos.length;
+      photos[i].hidden = false; photos[i].classList.add('is-active', 'is-entering');
+      if (count) count.textContent = `${i + 1}/${photos.length}`;
+    });
+  });
+</script>

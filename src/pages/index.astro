@@ -1,0 +1,317 @@
+---
+import Base from '../layouts/Base.astro';
+import Journey from '../components/Journey.astro';
+import HideStrip from '../components/HideStrip.astro';
+import Estimator from '../components/Estimator.astro';
+import CatalogueForm from '../components/CatalogueForm.astro';
+import CallToAction from '../components/CallToAction.astro';
+import Icon from '../components/Icon.astro';
+import { whatsappLink } from '../config/site';
+import { categories } from '../data/products';
+const ready = categories.filter((c) => c.status === 'ready');
+const soon = categories.filter((c) => c.status === 'coming-soon');
+---
+<Base>
+  <!-- Hero: full-width cinematic -->
+  <section class="hero">
+    <img class="hero-bg" src="/images/site/hero-craft.jpg" alt="Artisan leather craftsman hand-stitching a hide in a Karachi workshop" width="1920" height="1080" fetchpriority="high" />
+    <div class="hero-overlay"></div>
+    <div class="wrap hero-content">
+      <span class="kicker">Leather sourcing from Pakistan</span>
+      <h1>Your leather products, sourced&nbsp;and&nbsp;delivered.</h1>
+      <p class="hero-lede">We find the right workshop in Pakistan and manage everything — from sampling to delivery — so you get exactly the product you ordered.</p>
+      <div class="btn-row">
+        <a href="/quote/" class="btn btn-white" data-track="hero_quote">Get a free sourcing quote</a>
+        <a href={whatsappLink()} class="btn btn-ghost" target="_blank" rel="noopener" data-track="whatsapp_click"><Icon name="whatsapp" />Chat on WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Promise strip -->
+  <section class="promise" aria-label="What you get">
+    <ul class="wrap promise-list">
+      <li><strong>25+ years</strong><span>in leather chemicals & manufacturing</span></li>
+      <li><strong>One team</strong><span>from first sample to delivery</span></li>
+      <li><strong>Checked by hand</strong><span>photos of your pieces before they ship</span></li>
+      <li><strong>USA, UK, EU</strong><span>export paperwork and freight handled</span></li>
+    </ul>
+  </section>
+
+  <!-- Problem and answer -->
+  <section class="section">
+    <div class="wrap problem">
+      <div class="problem-lead">
+        <span class="kicker">Why work with a local partner</span>
+        <h2>Buying from a workshop abroad is a gamble. It shouldn't be.</h2>
+        <p class="lede">Listings look polished online. On the workshop floor, consistency depends on having someone in Karachi checking the hides, following production, and inspecting every batch before dispatch.</p>
+        <a class="text-link" href="/quality/">See how we inspect every order →</a>
+      </div>
+      <div class="problem-cols">
+        <div class="compare-card is-risk">
+          <p class="compare-label">Without a partner on the ground</p>
+          <ul class="x-list">
+            <li>You pick a factory from a listing and hope it is real.</li>
+            <li>The bulk order doesn't match the sample.</li>
+            <li>Deadlines slip and nobody answers.</li>
+            <li>You find the problems when the boxes arrive.</li>
+          </ul>
+        </div>
+        <div class="compare-card is-haven">
+          <p class="compare-label">With The Leather Haven</p>
+          <ul class="tick-list">
+            <li>We match your order to a workshop we know.</li>
+            <li>We manage samples until they are right.</li>
+            <li>We follow production and keep you updated.</li>
+            <li>We inspect your pieces before they leave Karachi.</li>
+          </ul>
+          <p class="compare-foot">Photo & video approval before anything ships.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Process -->
+  <section class="section section-dark">
+    <div class="wrap process">
+      <div class="process-intro">
+        <span class="kicker">Our process</span>
+        <h2>Every step is ours, from sample to your door.</h2>
+        <p class="lede">You deal with one team. We deal with the workshop, the inspections, the paperwork and the freight.</p>
+        <a class="text-link" href="/how-it-works/">See the full process →</a>
+      </div>
+      <Journey compact />
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Our collection</span>
+        <h2>The hair-on cowhide collection</h2>
+        <p class="lede">Weekenders, totes and rugs cut from real hide, made in Pakistan and available under your own label.</p>
+      </div>
+      <div class="cat-grid">
+        {ready.map((c) => (
+          <a class="cat-tile" href={`/products/${c.slug}/`}>
+            <img src={c.cover} alt="" width="920" height="650" loading="lazy" />
+            <span class="cat-text">
+              <span class="cat-name">{c.name}</span>
+              <span class="cat-meta">{c.products.length} styles →</span>
+            </span>
+          </a>
+        ))}
+      </div>
+      <ul class="soon-list">
+        {soon.map((c) => (
+          <li><a href={`/products/${c.slug}/`}>{c.name}</a> <span class="muted small">coming soon</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- No two alike -->
+  <section class="section section-alt">
+    <div class="wrap">
+      <HideStrip>
+        <h2>No two hides are alike.</h2>
+        <p class="lede">These close-ups show six natural hides and leather finishes from our partner tanneries. Because real hide varies from piece to piece, we photograph your actual order for approval before it ships.</p>
+      </HideStrip>
+    </div>
+  </section>
+
+  <!-- Founders -->
+  <section class="section">
+    <div class="wrap founders">
+      <img class="founders-photo" src="/images/site/founders-workshop.jpg" alt="Artisan leather workbench with full-grain hides, waxed thread, wooden awls and cutting tools" width="1200" height="1800" loading="lazy" />
+      <div>
+        <span class="kicker">A father-and-son business from Karachi</span>
+        <blockquote>
+          <p>"My father has spent more than 25 years supplying leather chemicals to tanneries and workshops across Pakistan. He judges leather from the inside. I make sure you always know where your order stands."</p>
+          <footer>Ahmed, founder</footer>
+        </blockquote>
+        <a class="text-link" href="/about/">Read our story →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Estimator -->
+  <section class="section section-alt">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Timeline</span>
+        <h2>How long will my order take?</h2>
+        <p class="lede">Choose a quantity and shipping method for a typical timeline. We confirm your dates in the quote.</p>
+      </div>
+      <Estimator />
+    </div>
+  </section>
+
+  <!-- Catalogue -->
+  <section class="section-tight section-dark">
+    <div class="wrap"><CatalogueForm /></div>
+  </section>
+
+  <CallToAction />
+</Base>
+
+<style>
+  /* ===== Hero: full-bleed cinematic ===== */
+  .hero {
+    position: relative;
+    min-height: min(100svh, 780px);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center 40%;
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(0,0,0,0.72) 0%,
+      rgba(0,0,0,0.45) 50%,
+      rgba(0,0,0,0.25) 100%
+    );
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    color: #fff;
+    padding-block: clamp(4rem, 12vw, 8rem);
+    max-width: 650px;
+  }
+  .hero-content .kicker { color: var(--accent-light); }
+  .hero h1 {
+    font-size: clamp(2.4rem, 5.5vw, 4rem);
+    line-height: 1.08;
+    margin-bottom: 1.25rem;
+    color: #fff;
+  }
+  .hero-lede {
+    font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+    line-height: 1.6;
+    color: rgba(255,255,255,0.8);
+    max-width: 50ch;
+    margin: 0;
+  }
+  .hero .btn-ghost { --btn-fg: #fff; border-color: rgba(255,255,255,0.4); }
+  .hero .btn-ghost:hover { --btn-bg: #fff; --btn-fg: var(--dark); border-color: #fff; }
+
+  /* ===== Promise strip ===== */
+  .promise { background: var(--dark); color: #f0ece6; border-top: 1px solid rgba(255,255,255,0.06); }
+  .promise-list { list-style: none; margin-inline: auto; padding: 1.5rem 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem 1rem; }
+  @media (min-width: 900px) { .promise-list { grid-template-columns: repeat(4, 1fr); gap: 0; } .promise-list li + li { border-left: 1px solid rgba(255,255,255,0.1); padding-left: 1.75rem; } }
+  .promise-list li { display: flex; flex-direction: column; gap: 0.15rem; }
+  .promise-list strong { font: 400 1.3rem/1.2 var(--font-display); color: #fff; }
+  .promise-list span { color: #9a948c; font-size: 0.9rem; }
+
+  /* ===== Problem section ===== */
+  .problem { display: grid; gap: 2.5rem; }
+  @media (min-width: 980px) { .problem { grid-template-columns: 0.9fr 1.4fr; gap: 4rem; align-items: start; } }
+  .problem-lead h2 { max-width: 14ch; margin-bottom: 1rem; }
+  .problem-lead .lede { font-size: 1.08rem; margin-bottom: 1.5rem; max-width: 40ch; }
+  .problem-cols { display: grid; gap: 1.25rem; align-items: stretch; }
+  @media (min-width: 640px) { .problem-cols { grid-template-columns: 1fr 1fr; } }
+
+  .compare-card {
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .compare-card.is-risk {
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .compare-card.is-haven {
+    background: var(--dark);
+    color: #f0ece6;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .compare-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin: 0 0 1.15rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .is-haven .compare-label { border-bottom-color: rgba(255,255,255,0.1); color: var(--accent-light); }
+
+  .x-list, .tick-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+  .x-list li, .tick-list li {
+    position: relative;
+    padding: 0.8rem 0 0.8rem 2.1rem;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .x-list li:last-child, .tick-list li:last-child { border-bottom: 0; padding-bottom: 0.25rem; }
+  .x-list li { color: var(--muted); }
+  .tick-list li { border-bottom-color: rgba(255,255,255,0.08); color: #d4ccc2; }
+
+  .x-list li::before {
+    content: '×';
+    position: absolute; left: 0; top: 0.8rem;
+    width: 1.35rem; height: 1.35rem; border-radius: 50%;
+    display: grid; place-items: center;
+    background: rgba(0,0,0,0.06); color: var(--muted);
+    font-size: 0.95rem; line-height: 1; font-weight: 500;
+  }
+  .tick-list li::before {
+    content: '';
+    position: absolute; left: 0; top: 0.8rem;
+    width: 1.35rem; height: 1.35rem; border-radius: 50%;
+    background: rgba(139,105,20,0.2);
+    border: 1px solid rgba(201,168,76,0.4);
+  }
+  .tick-list li::after {
+    content: '';
+    position: absolute; left: 0.44rem; top: 1.14rem;
+    width: 0.42rem; height: 0.26rem;
+    border: solid var(--accent-light); border-width: 0 0 2px 2px;
+    transform: rotate(-45deg);
+  }
+  .compare-foot {
+    margin: auto 0 0;
+    padding-top: 1.15rem;
+    margin-top: 1rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 0.85rem;
+    color: var(--accent-light);
+    font-weight: 500;
+  }
+
+  /* ===== Process ===== */
+  .process { display: grid; gap: 3rem; }
+  @media (min-width: 980px) { .process { grid-template-columns: 0.9fr 1.2fr; gap: 5rem; } .process-intro { position: sticky; top: calc(var(--header-h) + 2rem); align-self: start; } }
+  .process-intro h2 { max-width: 13ch; }
+
+  /* ===== Categories ===== */
+  .cat-grid { display: grid; gap: 1.25rem; }
+  @media (min-width: 760px) { .cat-grid { grid-template-columns: 1fr 1fr; } }
+  .cat-tile { position: relative; display: block; border-radius: var(--radius-lg); overflow: hidden; color: #fff; text-decoration: none; aspect-ratio: 920 / 650; }
+  .cat-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--ease); }
+  .cat-tile:hover img { transform: scale(1.03); }
+  .cat-tile::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgb(0 0 0 / 0.65), transparent 50%); }
+  .cat-text { position: absolute; z-index: 2; left: 1.5rem; right: 1.5rem; bottom: 1.35rem; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .cat-name { font: 400 var(--step-2)/1.1 var(--font-display); }
+  .cat-meta { font-size: 0.875rem; opacity: 0.75; letter-spacing: 0.03em; text-transform: uppercase; }
+  .cat-tile:hover { color: #fff; }
+  .soon-list { list-style: none; padding: 0; margin: 1.5rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
+  .soon-list a { color: var(--ink); font-weight: 500; text-decoration-color: var(--line); }
+
+  /* ===== Founders ===== */
+  .founders { display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 900px) { .founders { grid-template-columns: 0.75fr 1.25fr; gap: 5rem; } }
+  .founders-photo { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-lg); }
+  blockquote { margin: 0 0 1.5rem; }
+  blockquote p { font: 400 clamp(1.4rem, 2.4vw, 1.9rem)/1.38 var(--font-display); max-width: 30ch; margin-bottom: 1.25rem; }
+  blockquote footer { color: var(--muted); font-size: var(--step--1); letter-spacing: 0.04em; text-transform: uppercase; }
+</style>

@@ -1,0 +1,74 @@
+---
+// M6 Make it yours: choose leather trim and hardware finish.
+// The choice is added to every "Quote this product" link on the page,
+// so it arrives pre-filled in the quote form.
+import { trims, hardware } from '../data/products';
+---
+<section class="picker panel" data-trim-picker aria-labelledby="picker-title">
+  <div class="picker-intro">
+    <h2 id="picker-title" class="picker-title">Make it yours</h2>
+    <p class="muted">Any style can be made with your choice of hide pattern, leather trim and hardware, with your logo on a leather tag. Monogramming is available for gift orders. Ask about matching toiletry bags.</p>
+  </div>
+  <div class="picker-options">
+    <fieldset>
+      <legend>Leather trim</legend>
+      <div class="swatches">
+        {trims.map((t, i) => (
+          <label class="swatch">
+            <input type="radio" name="trim" value={t.label} checked={i === 0} />
+            <span class="swatch-color" style={`--c:${t.color}`}></span>
+            <span>{t.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Hardware finish</legend>
+      <div class="swatches">
+        {hardware.map((h, i) => (
+          <label class="swatch">
+            <input type="radio" name="hardware" value={h.label} checked={i === 0} />
+            <span class="swatch-color metal" style={`--c:${h.color}`}></span>
+            <span>{h.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <p class="picker-choice" aria-live="polite">Your quote will include <strong data-picker-summary>tan trim with silver hardware</strong>.</p>
+  </div>
+</section>
+
+<style>
+  .picker { display: grid; gap: 1.5rem; }
+  @media (min-width: 860px) { .picker { grid-template-columns: 1fr 1.1fr; gap: 3rem; align-items: center; } }
+  .picker-title { font-size: var(--step-2); }
+  fieldset { border: 0; padding: 0; margin: 0 0 1rem; }
+  legend { font-weight: 600; margin-bottom: 0.5rem; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .swatch { position: relative; display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; padding: 0.35rem 1rem 0.35rem 0.4rem; border: 1.5px solid var(--line); border-radius: 999px; background: var(--paper); cursor: pointer; transition: border-color 160ms var(--ease); }
+  .swatch input { position: absolute; opacity: 0; pointer-events: none; }
+  .swatch-color { width: 30px; height: 30px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15); outline: 2px solid transparent; outline-offset: 2px; transition: outline-color 160ms var(--ease); }
+  .swatch-color.metal { background: radial-gradient(circle at 35% 30%, #fff8 0 18%, transparent 40%), var(--c); }
+  .swatch:has(input:checked) { border-color: var(--ink); }
+  .swatch:has(input:checked) .swatch-color { outline-color: var(--saddle); }
+  .swatch:has(input:focus-visible) { outline: 2px solid var(--saddle); outline-offset: 2px; }
+  .picker-choice { margin: 0.25rem 0 0; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-trim-picker]').forEach((root) => {
+    const summary = root.querySelector<HTMLElement>('[data-picker-summary]');
+    const update = () => {
+      const trim = (root.querySelector('input[name="trim"]:checked') as HTMLInputElement)?.value || '';
+      const hw = (root.querySelector('input[name="hardware"]:checked') as HTMLInputElement)?.value || '';
+      if (summary) summary.textContent = `${trim.toLowerCase()} trim with ${hw.toLowerCase()} hardware`;
+      document.querySelectorAll<HTMLAnchorElement>('a[href^="/quote/?product"], a[data-quote-link]').forEach((a) => {
+        const url = new URL(a.href, location.origin);
+        url.searchParams.set('trim', trim);
+        url.searchParams.set('hardware', hw);
+        a.href = url.pathname + url.search;
+      });
+    };
+    root.addEventListener('change', update);
+  });
+</script>
